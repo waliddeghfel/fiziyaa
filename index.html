@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="فيزياء BAC">
+<meta name="application-name" content="فيزياء BAC">
+<meta name="theme-color" content="#0f1520">
+<meta name="description" content="تطبيق فيزياء الباكالوريا الجزائر — معادلات، حاسبة، رسوم بيانية">
+<title>فيزياء الباكالوريا — الجزائر</title>
+<link id="pwa-manifest" rel="manifest">
+<link rel="apple-touch-icon" id="apple-icon">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#e8b84b;--gold-dim:#a07c28;--gold-glow:rgba(232,184,75,0.15);
+  --bg:#080c10;--bg2:#0f1520;--bg3:#161e2e;--bg4:#1e2a3e;
+  --border:#2a3a52;--text:#e8e0d0;--text-dim:#7a8899;
+  --green:#4ecb8d;--blue:#5ba8f5;--red:#f06060;--purple:#b08aff;--orange:#f0944b;
+}
+body{background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif;
+  background-image:radial-gradient(ellipse at 15% 0%,rgba(232,184,75,0.07) 0%,transparent 55%),
+    radial-gradient(ellipse at 85% 100%,rgba(91,168,245,0.05) 0%,transparent 55%);
+  min-height:100vh;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* HEADER */
+#header{position:sticky;top:0;z-index:200;background:rgba(15,21,32,0.95);
+  backdrop-filter:blur(16px);border-bottom:1px solid var(--border);
+  padding:0 24px;height:62px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{display:flex;align-items:center;gap:11px;flex-shrink:0}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--gold),#b06a10);
+  border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;
+  box-shadow:0 0 18px rgba(232,184,75,0.35)}
+.logo-txt{font-family:'Amiri',serif;font-size:19px;color:var(--gold);line-height:1}
+.logo-sub{font-size:10px;color:var(--text-dim);font-family:'Space Mono',monospace;letter-spacing:.8px;margin-top:2px}
+.search-wrap{flex:1;max-width:320px;position:relative}
+#searchInput{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:10px;
+  padding:8px 14px 8px 36px;color:var(--text);font-family:'Cairo',sans-serif;font-size:13px;
+  outline:none;transition:border-color .2s;direction:rtl}
+#searchInput:focus{border-color:var(--gold-dim)}
+#searchInput::placeholder{color:var(--text-dim)}
+.s-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text-dim);font-size:14px;pointer-events:none}
+.hbadge{background:linear-gradient(135deg,#0d1f0d,#0a150a);border:1px solid #254025;
+  border-radius:16px;padding:4px 11px;font-size:10px;color:var(--green);
+  font-family:'Space Mono',monospace;white-space:nowrap}
+
+/* TABS */
+#tabs{background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:0 24px;display:flex;gap:2px;overflow-x:auto;flex-shrink:0}
+#tabs::-webkit-scrollbar{height:3px}
+.tab{padding:13px 16px;font-size:13px;font-family:'Cairo',sans-serif;color:var(--text-dim);
+  cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;
+  transition:all .2s;display:flex;align-items:center;gap:5px;user-select:none}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* MAIN */
+#main{padding:26px 24px;max-width:1280px;margin:0 auto}
+.page{display:none}.page.active{display:block}
+
+/* SECTION TITLE */
+.sec-title{font-family:'Amiri',serif;font-size:21px;color:var(--gold);
+  margin-bottom:5px;display:flex;align-items:center;gap:9px}
+.sec-desc{font-size:12px;color:var(--text-dim);margin-bottom:22px}
+.ch-label{font-family:'Amiri',serif;font-size:15px;color:var(--text-dim);
+  margin-bottom:12px;margin-top:6px;display:flex;align-items:center;gap:8px}
+.ch-label::before{content:'';display:block;width:3px;height:16px;background:var(--gold);border-radius:2px}
+
+/* FORMULA GRID */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-bottom:28px}
+
+/* FORMULA CARD */
+.fcard{background:var(--bg2);border:1px solid var(--border);border-radius:13px;
+  overflow:hidden;transition:border-color .2s,transform .15s;cursor:pointer}
+.fcard:hover{border-color:var(--gold-dim);transform:translateY(-2px)}
+.fcard.open{border-color:var(--gold);box-shadow:0 0 22px var(--gold-glow)}
+.fcard-head{padding:14px 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.fcard-name{font-size:14px;font-weight:700;color:var(--text);margin-bottom:3px}
+.fcard-en{font-size:10px;color:var(--text-dim);font-family:'Space Mono',monospace}
+.fcard-formula{background:var(--bg3);border:1px solid var(--border);border-radius:9px;
+  padding:10px 14px;margin:0 16px 12px;text-align:center;
+  font-family:'Space Mono',monospace;font-size:14px;color:var(--gold);font-weight:700;letter-spacing:.5px}
+.ftag{font-size:9px;font-family:'Space Mono',monospace;padding:3px 7px;border-radius:5px;border:1px solid;white-space:nowrap;flex-shrink:0}
+.t-mec{color:var(--green);border-color:var(--green);background:rgba(78,203,141,.08)}
+.t-elec{color:var(--blue);border-color:var(--blue);background:rgba(91,168,245,.08)}
+.t-nuc{color:var(--red);border-color:var(--red);background:rgba(240,96,96,.08)}
+.t-opt{color:var(--purple);border-color:var(--purple);background:rgba(176,138,255,.08)}
+.expbtn{background:none;border:1px solid var(--border);border-radius:7px;width:28px;height:28px;
+  color:var(--text-dim);cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;flex-shrink:0;margin-top:2px}
+.expbtn:hover{border-color:var(--gold-dim);color:var(--gold)}
+.fcard-body{padding:0 16px 14px}
+.var-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.vchip{background:var(--bg3);border:1px solid var(--border);border-radius:7px;
+  padding:3px 9px;font-size:11px;display:flex;align-items:center;gap:4px}
+.vsym{font-family:'Space Mono',monospace;color:var(--gold);font-size:11px}
+.vunit{color:var(--text-dim);font-size:10px}
+
+/* CALCULATOR */
+.calc-box{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px}
+.calc-ttl{font-size:11px;color:var(--gold);margin-bottom:12px;font-family:'Space Mono',monospace;
+  display:flex;align-items:center;gap:5px}
+.cinputs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.cfield label{display:block;font-size:10px;color:var(--text-dim);margin-bottom:3px}
+.csym{color:var(--gold);font-family:'Space Mono',monospace}
+.cfield input{width:100%;background:var(--bg4);border:1px solid var(--border);border-radius:7px;
+  padding:7px 9px;color:var(--text);font-family:'Space Mono',monospace;font-size:12px;outline:none;transition:border-color .2s}
+.cfield input:focus{border-color:var(--gold-dim)}
+.cbtn{width:100%;background:linear-gradient(135deg,var(--gold-dim),#5c3a08);border:none;
+  border-radius:8px;padding:8px;color:#fff;font-family:'Cairo',sans-serif;font-size:13px;
+  font-weight:700;cursor:pointer;transition:opacity .2s}
+.cbtn:hover{opacity:.85}
+.cres{margin-top:8px;padding:9px 12px;background:rgba(232,184,75,.08);
+  border:1px solid rgba(232,184,75,.3);border-radius:7px;font-family:'Space Mono',monospace;
+  font-size:12px;color:var(--gold);text-align:center}
+.cres.err{background:rgba(240,96,96,.08);border-color:rgba(240,96,96,.3);color:var(--red)}
+
+/* GRAPHS PAGE */
+.graphs-layout{display:grid;grid-template-columns:260px 1fr;gap:18px;align-items:start}
+.g-sidebar{display:flex;flex-direction:column;gap:8px}
+.gbtn{background:var(--bg2);border:1px solid var(--border);border-radius:11px;
+  padding:12px 14px;cursor:pointer;text-align:right;transition:all .2s;
+  display:flex;align-items:center;gap:10px;user-select:none}
+.gbtn:hover{border-color:var(--gold-dim);transform:translateX(-2px)}
+.gbtn.active{border-color:var(--gold);background:rgba(232,184,75,.06);box-shadow:0 0 14px var(--gold-glow)}
+.gbtn-icon{font-size:20px;flex-shrink:0}
+.gbtn-lbl{font-size:12px;font-weight:700;color:var(--text)}
+.gbtn-sub{font-size:10px;color:var(--text-dim);margin-top:1px;font-family:'Space Mono',monospace}
+
+.g-panel{background:var(--bg2);border:1px solid var(--border);border-radius:15px;overflow:hidden}
+.g-phead{padding:18px 22px 0}
+.g-ptitle{font-family:'Amiri',serif;font-size:19px;color:var(--gold);margin-bottom:3px}
+.g-pformula{font-family:'Space Mono',monospace;font-size:12px;color:var(--text-dim);margin-bottom:14px}
+.g-ctrls{padding:0 22px 16px}
+.g-crow{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.gfield{display:flex;flex-direction:column;gap:4px}
+.gfield label{font-size:10px;color:var(--text-dim);display:flex;align-items:center;gap:5px}
+.gfsym{font-family:'Space Mono',monospace;color:var(--gold)}
+.gfield input{background:var(--bg3);border:1px solid var(--border);border-radius:7px;
+  padding:7px 10px;color:var(--text);font-family:'Space Mono',monospace;font-size:12px;outline:none;transition:border-color .2s}
+.gfield input:focus{border-color:var(--gold-dim)}
+.draw-btn{background:linear-gradient(135deg,var(--gold-dim),#4a2c06);border:none;
+  border-radius:9px;padding:10px 24px;color:#fff;font-family:'Cairo',sans-serif;font-size:13px;
+  font-weight:700;cursor:pointer;transition:opacity .2s,transform .15s;display:inline-flex;align-items:center;gap:7px}
+.draw-btn:hover{opacity:.85;transform:translateY(-1px)}
+.g-chart-area{padding:0 14px 18px}
+.g-chart-wrap{background:var(--bg3);border:1px solid var(--border);border-radius:11px;padding:14px 10px 10px;position:relative}
+.g-chart-lbl{text-align:center;font-size:11px;color:var(--text-dim);font-family:'Space Mono',monospace;margin-bottom:8px}
+.g-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.stat-chip{background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px 12px}
+.stat-lbl{font-size:10px;color:var(--text-dim);margin-bottom:3px}
+.stat-val{font-family:'Space Mono',monospace;font-size:12px;color:var(--gold)}
+.g-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:240px;color:var(--text-dim);gap:10px}
+.g-ph-icon{font-size:44px;opacity:.25}
+.word-btn{background:linear-gradient(135deg,#5a3a0a,#3a2006);border:1px solid #8B5E1A;
+  border-radius:9px;padding:10px 20px;color:#f0d080;font-family:'Cairo',sans-serif;font-size:13px;
+  font-weight:700;cursor:pointer;transition:opacity .2s,transform .15s;display:inline-flex;align-items:center;gap:7px}
+.word-btn:hover{opacity:.85;transform:translateY(-1px)}
+.word-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.export-loading{display:none;align-items:center;gap:8px;font-size:11px;color:var(--gold-dim);font-family:'Space Mono',monospace}
+.export-loading.vis{display:flex}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{display:inline-block;animation:spin .8s linear infinite}
+
+/* ── PWA INSTALL BANNER ── */
+#pwa-banner{
+  position:fixed;bottom:0;left:0;right:0;z-index:9999;
+  background:linear-gradient(135deg,#0f1520,#161e2e);
+  border-top:2px solid var(--gold);
+  padding:14px 20px;
+  display:none;align-items:center;gap:14px;
+  box-shadow:0 -8px 32px rgba(0,0,0,0.6);
+  animation:slideUp .35s cubic-bezier(.22,1,.36,1);
+}
+#pwa-banner.show{display:flex}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.pwa-icon{width:48px;height:48px;background:linear-gradient(135deg,var(--gold),#b06a10);
+  border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:24px;flex-shrink:0;box-shadow:0 0 16px rgba(232,184,75,0.4)}
+.pwa-text{flex:1}
+.pwa-title{font-size:15px;font-weight:700;color:var(--gold);margin-bottom:2px}
+.pwa-sub{font-size:12px;color:var(--text-dim)}
+.pwa-install{background:linear-gradient(135deg,var(--gold),#b06a10);border:none;
+  border-radius:10px;padding:10px 20px;color:#000;font-family:'Cairo',sans-serif;
+  font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;
+  transition:opacity .2s,transform .15s}
+.pwa-install:hover{opacity:.85;transform:translateY(-1px)}
+.pwa-dismiss{background:none;border:1px solid var(--border);border-radius:8px;
+  width:32px;height:32px;color:var(--text-dim);cursor:pointer;font-size:16px;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.pwa-dismiss:hover{border-color:var(--red);color:var(--red)}
+
+/* ── OFFLINE INDICATOR ── */
+#offline-bar{
+  position:fixed;top:0;left:0;right:0;z-index:10000;
+  background:#b01010;color:#fff;text-align:center;
+  font-family:'Cairo',sans-serif;font-size:13px;padding:6px;
+  display:none;align-items:center;justify-content:center;gap:8px;
+}
+#offline-bar.show{display:flex}
+
+/* ── PWA INSTALLED CHECK ── */
+@media(display-mode:standalone){
+  #header{padding-top:env(safe-area-inset-top)}
+}
+
+/* CONSTANTS */
+.const-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:11px}
+.const-card{background:var(--bg2);border:1px solid var(--border);border-radius:11px;
+  padding:14px 16px;display:flex;align-items:center;gap:12px}
+.const-ico{width:40px;height:40px;background:var(--bg4);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.const-sym{font-family:'Space Mono',monospace;font-size:15px;color:var(--gold);margin-bottom:2px}
+.const-val{font-family:'Space Mono',monospace;font-size:11px;color:var(--green)}
+.const-name{font-size:11px;color:var(--text-dim);margin-top:2px}
+
+/* SEARCH BANNER */
+.sbanner{background:var(--bg3);border:1px solid var(--border);border-radius:9px;
+  padding:9px 14px;font-size:12px;color:var(--text-dim);margin-bottom:18px;display:flex;align-items:center;gap:7px}
+
+/* RESPONSIVE */
+@media(max-width:700px){
+  .graphs-layout{grid-template-columns:1fr}
+  .cinputs{grid-template-columns:1fr}
+  #header{padding:0 12px}
+  #main{padding:18px 12px}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="header">
+  <div class="logo">
+    <div class="logo-icon">⚗️</div>
+    <div>
+      <div class="logo-txt">فيزياء الباكالوريا</div>
+      <div class="logo-sub">BAC · 3ÈME AS · ALGÉRIE</div>
+    </div>
+  </div>
+  <div class="search-wrap">
+    <span class="s-icon">🔍</span>
+    <input id="searchInput" type="text" placeholder="ابحث عن معادلة..." oninput="handleSearch(this.value)">
+  </div>
+  <div class="hbadge" id="hbadge">v2.0</div>
+</div>
+
+<!-- TABS -->
+<div id="tabs">
+  <div class="tab active" onclick="switchTab('all',this)"><span>📚</span> الكل</div>
+  <div class="tab" onclick="switchTab('mec',this)"><span>⚙️</span> الميكانيك</div>
+  <div class="tab" onclick="switchTab('elec',this)"><span>⚡</span> الكهرباء</div>
+  <div class="tab" onclick="switchTab('nuc',this)"><span>☢️</span> النووي</div>
+  <div class="tab" onclick="switchTab('opt',this)"><span>🔭</span> البصريات</div>
+  <div class="tab" onclick="switchTab('graphs',this)"><span>📈</span> الرسوم البيانية</div>
+  <div class="tab" onclick="switchTab('const',this)"><span>📐</span> الثوابت</div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- PAGE: ALL -->
+  <div id="page-all" class="page active">
+    <div class="sec-title">📚 جميع المعادلات</div>
+    <div class="sec-desc" id="all-desc"></div>
+    <div id="all-content"></div>
+  </div>
+
+  <!-- PAGE: MEC -->
+  <div id="page-mec" class="page">
+    <div class="sec-title">⚙️ الميكانيك</div>
+    <div class="sec-desc">انقر على أي بطاقة لعرض التفاصيل واستخدام الحاسبة</div>
+    <div id="grid-mec" class="fgrid"></div>
+  </div>
+
+  <!-- PAGE: ELEC -->
+  <div id="page-elec" class="page">
+    <div class="sec-title">⚡ الكهرباء والمغناطيسية</div>
+    <div class="sec-desc">انقر على أي بطاقة لعرض التفاصيل واستخدام الحاسبة</div>
+    <div id="grid-elec" class="fgrid"></div>
+  </div>
+
+  <!-- PAGE: NUC -->
+  <div id="page-nuc" class="page">
+    <div class="sec-title">☢️ الفيزياء النووية</div>
+    <div class="sec-desc">انقر على أي بطاقة لعرض التفاصيل واستخدام الحاسبة</div>
+    <div id="grid-nuc" class="fgrid"></div>
+  </div>
+
+  <!-- PAGE: OPT -->
+  <div id="page-opt" class="page">
+    <div class="sec-title">🔭 الضوء والبصريات</div>
+    <div class="sec-desc">انقر على أي بطاقة لعرض التفاصيل واستخدام الحاسبة</div>
+    <div id="grid-opt" class="fgrid"></div>
+  </div>
+
+  <!-- PAGE: GRAPHS -->
+  <div id="page-graphs" class="page">
+    <div class="sec-title">📈 الرسوم البيانية التفاعلية</div>
+    <div class="sec-desc">اختر ظاهرة فيزيائية، أدخل القيم، واحصل على المنحنى مع النتائج الرقمية</div>
+    <div class="graphs-layout">
+      <div class="g-sidebar" id="g-sidebar"></div>
+      <div id="g-panel-wrap"></div>
+    </div>
+  </div>
+
+  <!-- PAGE: CONST -->
+  <div id="page-const" class="page">
+    <div class="sec-title">📐 الثوابت الفيزيائية</div>
+    <div class="sec-desc">القيم المرجعية الأساسية لباكالوريا الفيزياء</div>
+    <div class="const-grid" id="const-grid"></div>
+  </div>
+
+  <!-- PAGE: SEARCH -->
+  <div id="page-search" class="page">
+    <div class="sbanner" id="search-banner"></div>
+    <div id="search-grid" class="fgrid"></div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════
+const FORMULAS = [
+  {id:1,ch:"mec",name:"قانون نيوتن الثاني",en:"Newton's 2nd Law",formula:"∑F = m·a",
+   vars:[{s:"∑F",l:"القوة المحصلة",u:"N"},{s:"m",l:"الكتلة",u:"kg"},{s:"a",l:"التسارع",u:"m/s²"}],
+   cinputs:["∑F (N)","m (kg)"],ckeys:["F","m"],
+   solve:v=>v.F!=null&&v.m!=null?`a = ${(v.F/v.m).toFixed(4)} m/s²`:null},
+  {id:2,ch:"mec",name:"الطاقة الحركية",en:"Kinetic Energy",formula:"Ec = ½·m·v²",
+   vars:[{s:"Ec",l:"الطاقة الحركية",u:"J"},{s:"m",l:"الكتلة",u:"kg"},{s:"v",l:"السرعة",u:"m/s"}],
+   cinputs:["m (kg)","v (m/s)"],ckeys:["m","v"],
+   solve:v=>v.m!=null&&v.v!=null?`Ec = ${(0.5*v.m*v.v**2).toFixed(4)} J`:null},
+  {id:3,ch:"mec",name:"الطاقة الكامنة الثقالية",en:"Gravitational PE",formula:"Ep = m·g·h",
+   vars:[{s:"Ep",l:"الطاقة الكامنة",u:"J"},{s:"m",l:"الكتلة",u:"kg"},{s:"g",l:"التسارع الثقالي",u:"9.8 m/s²"},{s:"h",l:"الارتفاع",u:"m"}],
+   cinputs:["m (kg)","h (m)"],ckeys:["m","h"],
+   solve:v=>v.m!=null&&v.h!=null?`Ep = ${(v.m*9.8*v.h).toFixed(4)} J`:null},
+  {id:4,ch:"mec",name:"شغل قوة ثابتة",en:"Work of a Force",formula:"W = F·d·cos(θ)",
+   vars:[{s:"W",l:"الشغل",u:"J"},{s:"F",l:"القوة",u:"N"},{s:"d",l:"الإزاحة",u:"m"},{s:"θ",l:"الزاوية",u:"°"}],
+   cinputs:["F (N)","d (m)","θ (°)"],ckeys:["F","d","th"],
+   solve:v=>v.F!=null&&v.d!=null&&v.th!=null?`W = ${(v.F*v.d*Math.cos(v.th*Math.PI/180)).toFixed(4)} J`:null},
+  {id:5,ch:"mec",name:"قانون الجاذبية العامة",en:"Universal Gravitation",formula:"F = G·m₁·m₂ / r²",
+   vars:[{s:"F",l:"قوة الجذب",u:"N"},{s:"G",l:"6.67×10⁻¹¹",u:""},{s:"m₁,m₂",l:"الكتلتان",u:"kg"},{s:"r",l:"المسافة",u:"m"}],
+   cinputs:["m₁ (kg)","m₂ (kg)","r (m)"],ckeys:["m1","m2","r"],
+   solve:v=>v.m1!=null&&v.m2!=null&&v.r!=null?`F = ${(6.674e-11*v.m1*v.m2/v.r**2).toExponential(4)} N`:null},
+  {id:6,ch:"mec",name:"قانون هوك (الزنبرك)",en:"Hooke's Law",formula:"F = k·x",
+   vars:[{s:"F",l:"القوة",u:"N"},{s:"k",l:"ثابت الزنبرك",u:"N/m"},{s:"x",l:"الإطالة",u:"m"}],
+   cinputs:["k (N/m)","x (m)"],ckeys:["k","x"],
+   solve:v=>v.k!=null&&v.x!=null?`F = ${(v.k*v.x).toFixed(4)} N`:null},
+  {id:7,ch:"mec",name:"التسارع المركزي",en:"Centripetal Acceleration",formula:"a = v² / r",
+   vars:[{s:"a",l:"التسارع المركزي",u:"m/s²"},{s:"v",l:"السرعة",u:"m/s"},{s:"r",l:"نصف القطر",u:"m"}],
+   cinputs:["v (m/s)","r (m)"],ckeys:["v","r"],
+   solve:v=>v.v!=null&&v.r!=null?`a = ${(v.v**2/v.r).toFixed(4)} m/s²`:null},
+  {id:8,ch:"mec",name:"الدافع – تغيير الزخم",en:"Impulse-Momentum",formula:"F·Δt = m·Δv",
+   vars:[{s:"F",l:"القوة",u:"N"},{s:"Δt",l:"زمن التأثير",u:"s"},{s:"m",l:"الكتلة",u:"kg"},{s:"Δv",l:"تغيير السرعة",u:"m/s"}],
+   cinputs:["m (kg)","Δv (m/s)","Δt (s)"],ckeys:["m","dv","dt"],
+   solve:v=>v.m!=null&&v.dv!=null&&v.dt!=null?`F = ${(v.m*v.dv/v.dt).toFixed(4)} N`:null},
+  {id:9,ch:"elec",name:"قانون أوم",en:"Ohm's Law",formula:"U = R·I",
+   vars:[{s:"U",l:"التوتر",u:"V"},{s:"R",l:"المقاومة",u:"Ω"},{s:"I",l:"شدة التيار",u:"A"}],
+   cinputs:["R (Ω)","I (A)"],ckeys:["R","I"],
+   solve:v=>v.R!=null&&v.I!=null?`U = ${(v.R*v.I).toFixed(4)} V`:null},
+  {id:10,ch:"elec",name:"طاقة المكثف",en:"Capacitor Energy",formula:"E = ½·C·U²",
+   vars:[{s:"E",l:"الطاقة",u:"J"},{s:"C",l:"السعة",u:"F"},{s:"U",l:"التوتر",u:"V"}],
+   cinputs:["C (F)","U (V)"],ckeys:["C","U"],
+   solve:v=>v.C!=null&&v.U!=null?`E = ${(0.5*v.C*v.U**2).toExponential(4)} J`:null},
+  {id:11,ch:"elec",name:"شحنة المكثف",en:"Capacitor Charge",formula:"q = C·U",
+   vars:[{s:"q",l:"الشحنة",u:"C"},{s:"C",l:"السعة",u:"F"},{s:"U",l:"التوتر",u:"V"}],
+   cinputs:["C (F)","U (V)"],ckeys:["C","U"],
+   solve:v=>v.C!=null&&v.U!=null?`q = ${(v.C*v.U).toExponential(4)} C`:null},
+  {id:12,ch:"elec",name:"تردد الرنين (RLC)",en:"RLC Resonance",formula:"f₀ = 1 / (2π√LC)",
+   vars:[{s:"f₀",l:"تردد الرنين",u:"Hz"},{s:"L",l:"المحاثة",u:"H"},{s:"C",l:"السعة",u:"F"}],
+   cinputs:["L (H)","C (F)"],ckeys:["L","C"],
+   solve:v=>v.L!=null&&v.C!=null?`f₀ = ${(1/(2*Math.PI*Math.sqrt(v.L*v.C))).toExponential(4)} Hz`:null},
+  {id:13,ch:"elec",name:"الإمبيدانس (RLC)",en:"RLC Impedance",formula:"Z = √(R²+(Lω−1/Cω)²)",
+   vars:[{s:"Z",l:"الإمبيدانس",u:"Ω"},{s:"R",l:"المقاومة",u:"Ω"},{s:"L",l:"المحاثة",u:"H"},{s:"C",l:"السعة",u:"F"},{s:"ω",l:"التردد الزاوي",u:"rad/s"}],
+   cinputs:["R (Ω)","L (H)","C (F)","ω (rad/s)"],ckeys:["R","L","C","w"],
+   solve:v=>{if(!v.R||!v.L||!v.C||!v.w)return null;const xl=v.L*v.w,xc=1/(v.C*v.w);return`Z = ${Math.sqrt(v.R**2+(xl-xc)**2).toFixed(4)} Ω`}},
+  {id:14,ch:"elec",name:"القدرة الكهربائية الحقيقية",en:"Active Power",formula:"P = U·I·cos(φ)",
+   vars:[{s:"P",l:"القدرة",u:"W"},{s:"U",l:"التوتر الفعّال",u:"V"},{s:"I",l:"الشدة الفعّالة",u:"A"},{s:"φ",l:"زاوية التوافق",u:"°"}],
+   cinputs:["U (V)","I (A)","φ (°)"],ckeys:["U","I","ph"],
+   solve:v=>v.U!=null&&v.I!=null&&v.ph!=null?`P = ${(v.U*v.I*Math.cos(v.ph*Math.PI/180)).toFixed(4)} W`:null},
+  {id:15,ch:"elec",name:"طاقة الوشيعة",en:"Inductor Energy",formula:"E = ½·L·i²",
+   vars:[{s:"E",l:"الطاقة المخزنة",u:"J"},{s:"L",l:"المحاثة",u:"H"},{s:"i",l:"شدة التيار",u:"A"}],
+   cinputs:["L (H)","i (A)"],ckeys:["L","i"],
+   solve:v=>v.L!=null&&v.i!=null?`E = ${(0.5*v.L*v.i**2).toExponential(4)} J`:null},
+  {id:16,ch:"nuc",name:"قانون الانحلال الإشعاعي",en:"Radioactive Decay",formula:"N(t) = N₀·e^(−λt)",
+   vars:[{s:"N(t)",l:"عدد النوى عند t",u:""},{s:"N₀",l:"العدد الابتدائي",u:""},{s:"λ",l:"ثابت الانحلال",u:"s⁻¹"},{s:"t",l:"الزمن",u:"s"}],
+   cinputs:["N₀","λ (s⁻¹)","t (s)"],ckeys:["N0","lam","t"],
+   solve:v=>v.N0!=null&&v.lam!=null&&v.t!=null?`N(t) = ${(v.N0*Math.exp(-v.lam*v.t)).toExponential(4)}`:null},
+  {id:17,ch:"nuc",name:"نصف العمر",en:"Half-Life",formula:"t½ = ln(2) / λ",
+   vars:[{s:"t½",l:"نصف العمر",u:"s"},{s:"λ",l:"ثابت الانحلال",u:"s⁻¹"}],
+   cinputs:["λ (s⁻¹)"],ckeys:["lam"],
+   solve:v=>v.lam!=null?`t½ = ${(Math.LN2/v.lam).toExponential(4)} s`:null},
+  {id:18,ch:"nuc",name:"علاقة أينشتاين",en:"Einstein Mass-Energy",formula:"E = Δm·c²",
+   vars:[{s:"E",l:"الطاقة المحررة",u:"J"},{s:"Δm",l:"عجز الكتلة",u:"kg"},{s:"c",l:"سرعة الضوء",u:"3×10⁸ m/s"}],
+   cinputs:["Δm (kg)"],ckeys:["dm"],
+   solve:v=>v.dm!=null?`E = ${(v.dm*9e16).toExponential(4)} J`:null},
+  {id:19,ch:"nuc",name:"عجز الكتلة",en:"Mass Defect",formula:"Δm = Z·mp + (A−Z)·mn − M",
+   vars:[{s:"Z",l:"العدد الذري",u:""},{s:"A",l:"عدد الكتلة",u:""},{s:"M",l:"كتلة النواة",u:"kg"}],
+   cinputs:["Z","A","M (kg)"],ckeys:["Z","A","M"],
+   solve:v=>v.Z&&v.A&&v.M?`Δm = ${(v.Z*1.6726e-27+(v.A-v.Z)*1.6749e-27-v.M).toExponential(4)} kg`:null},
+  {id:20,ch:"nuc",name:"النشاط الإشعاعي",en:"Radioactivity",formula:"A = λ·N",
+   vars:[{s:"A",l:"النشاط",u:"Bq"},{s:"λ",l:"ثابت الانحلال",u:"s⁻¹"},{s:"N",l:"عدد النوى",u:""}],
+   cinputs:["λ (s⁻¹)","N"],ckeys:["lam","N"],
+   solve:v=>v.lam!=null&&v.N!=null?`A = ${(v.lam*v.N).toExponential(4)} Bq`:null},
+  {id:21,ch:"opt",name:"قانون سنل-ديكارت",en:"Snell-Descartes Law",formula:"n₁·sin(i₁) = n₂·sin(i₂)",
+   vars:[{s:"n₁",l:"معامل الوسط 1",u:""},{s:"i₁",l:"زاوية السقوط",u:"°"},{s:"n₂",l:"معامل الوسط 2",u:""},{s:"i₂",l:"زاوية الانكسار",u:"°"}],
+   cinputs:["n₁","i₁ (°)","n₂"],ckeys:["n1","i1","n2"],
+   solve:v=>{if(!v.n1||!v.i1||!v.n2)return null;const s=v.n1*Math.sin(v.i1*Math.PI/180)/v.n2;if(Math.abs(s)>1)return"⚠️ انعكاس كلي داخلي!";return`i₂ = ${(Math.asin(s)*180/Math.PI).toFixed(4)} °`}},
+  {id:22,ch:"opt",name:"الزاوية الحرجة",en:"Critical Angle",formula:"sin(ic) = n₂/n₁",
+   vars:[{s:"ic",l:"الزاوية الحرجة",u:"°"},{s:"n₁",l:"الوسط الكثيف",u:""},{s:"n₂",l:"الوسط الأخف",u:""}],
+   cinputs:["n₁","n₂"],ckeys:["n1","n2"],
+   solve:v=>v.n1&&v.n2?`ic = ${(Math.asin(v.n2/v.n1)*180/Math.PI).toFixed(4)} °`:null},
+  {id:23,ch:"opt",name:"معادلة العدسة الرقيقة",en:"Thin Lens Formula",formula:"1/OA' − 1/OA = 1/f'",
+   vars:[{s:"OA",l:"موضع الجسم",u:"m"},{s:"OA'",l:"موضع الصورة",u:"m"},{s:"f'",l:"البعد البؤري",u:"m"}],
+   cinputs:["OA (m)","f' (m)"],ckeys:["OA","f"],
+   solve:v=>v.OA&&v.f?`OA' = ${(1/(1/v.f+1/v.OA)).toFixed(4)} m`:null},
+  {id:24,ch:"opt",name:"التكبير الخطي",en:"Linear Magnification",formula:"γ = OA' / OA",
+   vars:[{s:"γ",l:"التكبير",u:""},{s:"OA'",l:"موضع الصورة",u:"m"},{s:"OA",l:"موضع الجسم",u:"m"}],
+   cinputs:["OA' (m)","OA (m)"],ckeys:["OAp","OA"],
+   solve:v=>v.OAp!=null&&v.OA!=null?`γ = ${(v.OAp/v.OA).toFixed(4)}`:null},
+];
+
+const TAG={mec:"t-mec",elec:"t-elec",nuc:"t-nuc",opt:"t-opt"};
+const TNAME={mec:"ميكانيك",elec:"كهرباء",nuc:"نووي",opt:"بصريات"};
+const CH_INFO={mec:{l:"الميكانيك",i:"⚙️"},elec:{l:"الكهرباء",i:"⚡"},nuc:{l:"الفيزياء النووية",i:"☢️"},opt:{l:"البصريات",i:"🔭"}};
+
+const CONSTANTS=[
+  {s:"g",v:"9.8 m/s²",n:"التسارع الثقالي",i:"🌍"},
+  {s:"c",v:"3 × 10⁸ m/s",n:"سرعة الضوء في الفراغ",i:"💡"},
+  {s:"G",v:"6.674 × 10⁻¹¹ N·m²/kg²",n:"ثابت الجاذبية العامة",i:"🪐"},
+  {s:"mp",v:"1.6726 × 10⁻²⁷ kg",n:"كتلة البروتون",i:"⚛️"},
+  {s:"mn",v:"1.6749 × 10⁻²⁷ kg",n:"كتلة النيوترون",i:"⚛️"},
+  {s:"me",v:"9.109 × 10⁻³¹ kg",n:"كتلة الإلكترون",i:"🔵"},
+  {s:"e",v:"1.6 × 10⁻¹⁹ C",n:"الشحنة الأولية",i:"⚡"},
+  {s:"NA",v:"6.022 × 10²³ mol⁻¹",n:"عدد أفوغادرو",i:"🧪"},
+  {s:"k",v:"9 × 10⁹ N·m²/C²",n:"ثابت كولوم",i:"🧲"},
+  {s:"u",v:"1.6605 × 10⁻²⁷ kg",n:"وحدة الكتلة الذرية",i:"⚖️"},
+];
+
+// ── GRAPH DEFINITIONS ──────────────────────────────────────
+const GRAPHS=[
+  {id:"decay",icon:"☢️",label:"الانحلال الإشعاعي",sub:"N(t)=N₀·e^(−λt)",
+   formula:"N(t) = N₀ · e^(−λt)",color:"#f06060",
+   fields:[{k:"N0",l:"N₀",d:"العدد الابتدائي للنوى",u:"",def:"1000"},{k:"lam",l:"λ",d:"ثابت الانحلال",u:"s⁻¹",def:"0.1"},{k:"tmax",l:"t_max",d:"الزمن الأقصى",u:"s",def:"60"}],
+   gen(p){
+     const{N0,lam,tmax}=p,t12=Math.LN2/lam,pts=200;
+     const labels=[],ds=[];
+     for(let i=0;i<=pts;i++){const t=i*tmax/pts;labels.push(+t.toFixed(2));ds.push(+(N0*Math.exp(-lam*t)).toFixed(3));}
+     return{labels,datasets:[{label:"N(t)",data:ds,borderColor:"#f06060",backgroundColor:"rgba(240,96,96,0.08)",borderWidth:2,pointRadius:0,tension:0.3,fill:true}],
+       stats:[{l:"نصف العمر t½",v:`${t12.toFixed(4)} s`},{l:"N عند t½",v:`${(N0/2).toFixed(2)}`},{l:"N عند t_max",v:`${(N0*Math.exp(-lam*tmax)).toExponential(3)}`}],
+       xLabel:"الزمن (s)",yLabel:"عدد النوى"};
+   }},
+  {id:"cap_charge",icon:"🔋",label:"شحن المكثف",sub:"U(t)=E(1−e^(−t/τ))",
+   formula:"U(t) = E · (1 − e^(−t/RC))",color:"#5ba8f5",
+   fields:[{k:"E",l:"E",d:"القوة الكهرمحركة",u:"V",def:"10"},{k:"R",l:"R",d:"المقاومة",u:"Ω",def:"1000"},{k:"C",l:"C",d:"السعة",u:"µF",def:"100"}],
+   gen(p){
+     const{E,R}=p,C=p.C*1e-6,tau=R*C,tmax=5*tau,pts=200;
+     const labels=[],ds=[];
+     for(let i=0;i<=pts;i++){const t=i*tmax/pts;labels.push(+t.toExponential(3));ds.push(+(E*(1-Math.exp(-t/tau))).toFixed(5));}
+     return{labels,datasets:[{label:"U(t) [V]",data:ds,borderColor:"#5ba8f5",backgroundColor:"rgba(91,168,245,0.08)",borderWidth:2,pointRadius:0,tension:0.3,fill:true}],
+       stats:[{l:"الثابت الزمني τ",v:`${tau.toExponential(4)} s`},{l:"U عند τ (63.2%)",v:`${(E*0.632).toFixed(4)} V`},{l:"U عند 5τ (≈E)",v:`${(E*(1-Math.exp(-5))).toFixed(4)} V`}],
+       xLabel:"الزمن (s)",yLabel:"التوتر (V)"};
+   }},
+  {id:"cap_discharge",icon:"🔌",label:"تفريغ المكثف",sub:"U(t)=U₀·e^(−t/τ)",
+   formula:"U(t) = U₀ · e^(−t/RC)",color:"#b08aff",
+   fields:[{k:"U0",l:"U₀",d:"التوتر الابتدائي",u:"V",def:"10"},{k:"R",l:"R",d:"المقاومة",u:"Ω",def:"1000"},{k:"C",l:"C",d:"السعة",u:"µF",def:"100"}],
+   gen(p){
+     const{U0,R}=p,C=p.C*1e-6,tau=R*C,tmax=5*tau,pts=200;
+     const labels=[],ds=[];
+     for(let i=0;i<=pts;i++){const t=i*tmax/pts;labels.push(+t.toExponential(3));ds.push(+(U0*Math.exp(-t/tau)).toFixed(5));}
+     return{labels,datasets:[{label:"U(t) [V]",data:ds,borderColor:"#b08aff",backgroundColor:"rgba(176,138,255,0.08)",borderWidth:2,pointRadius:0,tension:0.3,fill:true}],
+       stats:[{l:"الثابت الزمني τ",v:`${tau.toExponential(4)} s`},{l:"U عند τ (36.8%)",v:`${(U0*Math.exp(-1)).toFixed(4)} V`},{l:"U عند 5τ",v:`${(U0*Math.exp(-5)).toFixed(5)} V`}],
+       xLabel:"الزمن (s)",yLabel:"التوتر (V)"};
+   }},
+  {id:"projectile",icon:"🏹",label:"الحركة المقذوفة",sub:"x(t), y(t) — مسار باليستي",
+   formula:"x = v₀cosθ·t  |  y = v₀sinθ·t − ½g·t²",color:"#4ecb8d",
+   fields:[{k:"v0",l:"v₀",d:"السرعة الابتدائية",u:"m/s",def:"30"},{k:"theta",l:"θ",d:"زاوية الإطلاق",u:"°",def:"45"},{k:"h0",l:"h₀",d:"الارتفاع الابتدائي",u:"m",def:"0"}],
+   gen(p){
+     const{v0,theta,h0}=p,th=theta*Math.PI/180,vx=v0*Math.cos(th),vy=v0*Math.sin(th);
+     const disc=vy**2+2*9.8*h0;
+     const tflight=disc<0?0:(vy+Math.sqrt(disc))/9.8;
+     const pts=300,xArr=[],yArr=[];
+     for(let i=0;i<=pts;i++){const t=i*tflight/pts;const x=vx*t;const y=h0+vy*t-0.5*9.8*t**2;if(y>=0){xArr.push(+x.toFixed(2));yArr.push(+y.toFixed(2));}}
+     const xmax=vx*tflight,ymax=h0+vy**2/(2*9.8);
+     return{labels:xArr,datasets:[{label:"y (m)",data:yArr,borderColor:"#4ecb8d",backgroundColor:"rgba(78,203,141,0.08)",borderWidth:2,pointRadius:0,tension:0,fill:true}],
+       stats:[{l:"المدى الأفقي",v:`${xmax.toFixed(2)} m`},{l:"أقصى ارتفاع",v:`${ymax.toFixed(2)} m`},{l:"زمن الطيران",v:`${tflight.toFixed(3)} s`}],
+       xLabel:"المسافة x (m)",yLabel:"الارتفاع y (m)",isXY:true};
+   }},
+  {id:"spring_osc",icon:"〰️",label:"اهتزاز الزنبرك",sub:"x(t)=A·cos(ω₀t)",
+   formula:"x(t) = A · cos(ω₀t)   |   v(t) = −A·ω₀·sin(ω₀t)",color:"#e8b84b",
+   fields:[{k:"A",l:"A",d:"السعة",u:"m",def:"0.1"},{k:"k",l:"k",d:"ثابت الزنبرك",u:"N/m",def:"10"},{k:"m",l:"m",d:"الكتلة",u:"kg",def:"0.5"}],
+   gen(p){
+     const{A,k,m}=p,w0=Math.sqrt(k/m),T=2*Math.PI/w0,tmax=4*T,pts=400;
+     const labels=[],dx=[],dv=[];
+     for(let i=0;i<=pts;i++){const t=i*tmax/pts;labels.push(+t.toFixed(4));dx.push(+(A*Math.cos(w0*t)).toFixed(5));dv.push(+(-A*w0*Math.sin(w0*t)).toFixed(5));}
+     return{labels,datasets:[
+       {label:"x(t) [m]",data:dx,borderColor:"#e8b84b",backgroundColor:"transparent",borderWidth:2,pointRadius:0,tension:0},
+       {label:"v(t) [m/s]",data:dv,borderColor:"#5ba8f5",backgroundColor:"transparent",borderWidth:1.5,pointRadius:0,tension:0,borderDash:[5,3]}
+     ],stats:[{l:"ω₀",v:`${w0.toFixed(4)} rad/s`},{l:"الدور T",v:`${T.toFixed(4)} s`},{l:"التردد f",v:`${(1/T).toFixed(4)} Hz`}],
+       xLabel:"الزمن (s)",yLabel:"x (m) | v (m/s)"};
+   }},
+  {id:"rlc",icon:"📡",label:"RLC مخمّد",sub:"i(t)=I₀·e^(−αt)·cos(ωt)",
+   formula:"i(t) = I₀ · e^(−Rt/2L) · cos(ω·t)",color:"#f0944b",
+   fields:[{k:"I0",l:"I₀",d:"التيار الابتدائي",u:"A",def:"1"},{k:"R",l:"R",d:"المقاومة",u:"Ω",def:"10"},{k:"L",l:"L",d:"المحاثة",u:"H",def:"0.1"},{k:"C",l:"C",d:"السعة",u:"µF",def:"100"}],
+   gen(p){
+     const{I0,R,L}=p,C=p.C*1e-6,w0=1/Math.sqrt(L*C),alpha=R/(2*L);
+     const w=Math.sqrt(Math.max(0,w0**2-alpha**2));
+     const T=w>0?2*Math.PI/w:0.1,tmax=T>0?5*T:0.1,pts=500;
+     const labels=[],di=[],dep=[],den=[];
+     for(let i=0;i<=pts;i++){const t=i*tmax/pts;labels.push(+t.toFixed(5));
+       di.push(+(I0*Math.exp(-alpha*t)*Math.cos(w*t)).toFixed(5));
+       dep.push(+(I0*Math.exp(-alpha*t)).toFixed(5));
+       den.push(+(-I0*Math.exp(-alpha*t)).toFixed(5));}
+     return{labels,datasets:[
+       {label:"i(t) [A]",data:di,borderColor:"#f0944b",backgroundColor:"rgba(240,148,75,0.06)",borderWidth:2,pointRadius:0,tension:0,fill:true},
+       {label:"مغلّف +",data:dep,borderColor:"#f06060",backgroundColor:"transparent",borderWidth:1,pointRadius:0,tension:0.3,borderDash:[4,4]},
+       {label:"مغلّف −",data:den,borderColor:"#f06060",backgroundColor:"transparent",borderWidth:1,pointRadius:0,tension:0.3,borderDash:[4,4]},
+     ],stats:[{l:"ω₀",v:`${w0.toFixed(3)} rad/s`},{l:"α (التخميد)",v:`${alpha.toFixed(3)} s⁻¹`},{l:"ω (التردد الحر)",v:`${w.toFixed(3)} rad/s`}],
+       xLabel:"الزمن (s)",yLabel:"شدة التيار (A)"};
+   }},
+  {id:"freefall",icon:"⬇️",label:"السقوط الحر",sub:"y(t), v(t) بدون احتكاك",
+   formula:"y(t) = h₀ − ½·g·t²   |   v(t) = v₀ + g·t",color:"#4ecb8d",
+   fields:[{k:"h0",l:"h₀",d:"الارتفاع الابتدائي",u:"m",def:"100"},{k:"v0",l:"v₀",d:"السرعة الابتدائية ↓",u:"m/s",def:"0"}],
+   gen(p){
+     const{h0,v0}=p,g=9.8;
+     const tflight=(-v0+Math.sqrt(v0**2+2*g*h0))/g;
+     const pts=200,labels=[],dy=[],dv=[];
+     for(let i=0;i<=pts;i++){const t=i*tflight/pts;labels.push(+t.toFixed(3));dy.push(+Math.max(0,h0-v0*t-0.5*g*t**2).toFixed(3));dv.push(+(v0+g*t).toFixed(3));}
+     return{labels,datasets:[
+       {label:"y(t) [m]",data:dy,borderColor:"#4ecb8d",backgroundColor:"rgba(78,203,141,0.08)",borderWidth:2,pointRadius:0,tension:0,fill:true},
+       {label:"v(t) [m/s]",data:dv,borderColor:"#e8b84b",backgroundColor:"transparent",borderWidth:1.5,pointRadius:0,tension:0,borderDash:[5,3]},
+     ],stats:[{l:"زمن السقوط",v:`${tflight.toFixed(4)} s`},{l:"السرعة عند الأرض",v:`${(v0+g*tflight).toFixed(3)} m/s`}],
+       xLabel:"الزمن (s)",yLabel:"y (m) | v (m/s)"};
+   }},
+];
+
+// ═══════════════════════════════════════════════════════
+// CHART.JS CONFIG
+// ═══════════════════════════════════════════════════════
+Chart.defaults.color = '#7a8899';
+Chart.defaults.font.family = "'Space Mono', monospace";
+Chart.defaults.font.size = 10;
+
+let activeChart = null;
+let currentTab = 'all';
+
+// ═══════════════════════════════════════════════════════
+// RENDER FORMULA CARD
+// ═══════════════════════════════════════════════════════
+function makeCard(f){
+  const id = `card-${f.id}`;
+  const bodyId = `body-${f.id}`;
+  const calcId = `calc-${f.id}`;
+  const resId = `res-${f.id}`;
+
+  const varHtml = f.vars.map(v=>`
+    <div class="vchip">
+      <span class="vsym">${v.s}</span>
+      <span style="color:var(--text-dim);font-size:10px">—</span>
+      <span style="font-size:11px">${v.l}</span>
+      ${v.u?`<span class="vunit">(${v.u})</span>`:''}
+    </div>`).join('');
+
+  const inputsHtml = f.cinputs.map((lbl,i)=>`
+    <div class="cfield">
+      <label><span class="csym">${lbl.split(' ')[0]}</span> ${lbl.split(' ').slice(1).join(' ')}</label>
+      <input type="number" placeholder="0" id="ci-${f.id}-${i}" step="any">
+    </div>`).join('');
+
+  return `
+  <div class="fcard" id="${id}">
+    <div class="fcard-head" onclick="toggleCard(${f.id})">
+      <div>
+        <div class="fcard-name">${f.name}</div>
+        <div class="fcard-en">${f.en}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+        <span class="ftag ${TAG[f.ch]}">${TNAME[f.ch]}</span>
+        <button class="expbtn" id="ebtn-${f.id}">▼</button>
+      </div>
+    </div>
+    <div class="fcard-formula">${f.formula}</div>
+    <div class="fcard-body" id="${bodyId}" style="display:none">
+      <div class="var-row">${varHtml}</div>
+      <div class="calc-box">
+        <div class="calc-ttl">⚗️ حاسبة تفاعلية</div>
+        <div class="cinputs">${inputsHtml}</div>
+        <button class="cbtn" onclick="solveCard(${f.id})">احسب ◀</button>
+        <div class="cres" id="${resId}" style="display:none"></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleCard(id){
+  const body = document.getElementById(`body-${id}`);
+  const card = document.getElementById(`card-${id}`);
+  const btn  = document.getElementById(`ebtn-${id}`);
+  const open = body.style.display === 'none';
+  body.style.display = open ? 'block' : 'none';
+  card.classList.toggle('open', open);
+  btn.textContent = open ? '▲' : '▼';
+}
+
+function solveCard(id){
+  const f = FORMULAS.find(x=>x.id===id);
+  const vals = {};
+  f.ckeys.forEach((k,i)=>{
+    const el = document.getElementById(`ci-${id}-${i}`);
+    const v = parseFloat(el?.value);
+    vals[k] = isNaN(v) ? null : v;
+  });
+  const res = f.solve(vals);
+  const el = document.getElementById(`res-${id}`);
+  el.style.display = 'block';
+  el.textContent = res || 'أدخل جميع القيم المطلوبة';
+  el.className = 'cres' + (res ? '' : ' err');
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER PAGES
+// ═══════════════════════════════════════════════════════
+function renderFormulaPage(containerId, list){
+  document.getElementById(containerId).innerHTML = list.map(makeCard).join('');
+}
+
+function renderAll(){
+  const groups = ['mec','elec','nuc','opt'];
+  let html = '';
+  groups.forEach(ch=>{
+    const list = FORMULAS.filter(f=>f.ch===ch);
+    html += `<div class="ch-label">${CH_INFO[ch].i} ${CH_INFO[ch].l}</div>
+             <div class="fgrid">${list.map(makeCard).join('')}</div>`;
+  });
+  document.getElementById('all-content').innerHTML = html;
+  document.getElementById('all-desc').textContent = `${FORMULAS.length} معادلة موزّعة على 4 وحدات — انقر على أي بطاقة للتفاصيل والحاسبة`;
+  document.getElementById('hbadge').textContent = `v2.0 · ${FORMULAS.length} معادلة`;
+}
+
+function renderConstants(){
+  document.getElementById('const-grid').innerHTML = CONSTANTS.map(c=>`
+    <div class="const-card">
+      <div class="const-ico">${c.i}</div>
+      <div>
+        <div class="const-sym">${c.s}</div>
+        <div class="const-val">${c.v}</div>
+        <div class="const-name">${c.n}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// GRAPHS
+// ═══════════════════════════════════════════════════════
+let activeGraph = GRAPHS[0].id;
+
+function renderGraphsSidebar(){
+  document.getElementById('g-sidebar').innerHTML = GRAPHS.map(g=>`
+    <div class="gbtn ${g.id===activeGraph?'active':''}" onclick="selectGraph('${g.id}')">
+      <span class="gbtn-icon">${g.icon}</span>
+      <div>
+        <div class="gbtn-lbl">${g.label}</div>
+        <div class="gbtn-sub">${g.sub}</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderGraphPanel(gid){
+  const g = GRAPHS.find(x=>x.id===gid);
+  if(!g) return;
+  const fieldsHtml = g.fields.map(f=>`
+    <div class="gfield">
+      <label><span class="gfsym">${f.l}</span> ${f.d} ${f.u?`<span style="color:var(--gold-dim);font-size:9px">(${f.u})</span>`:''}</label>
+      <input type="number" step="any" value="${f.def}" id="gf-${gid}-${f.k}">
+    </div>`).join('');
+
+  document.getElementById('g-panel-wrap').innerHTML = `
+    <div class="g-panel">
+      <div class="g-phead">
+        <div class="g-ptitle">${g.icon} ${g.label}</div>
+        <div class="g-pformula">${g.formula}</div>
+      </div>
+      <div class="g-ctrls">
+        <div class="g-crow">${fieldsHtml}</div>
+        <div class="btn-row">
+          <button class="draw-btn" onclick="drawGraph('${gid}')">📈 ارسم المنحنى</button>
+          <button class="word-btn" id="word-btn-${gid}" onclick="exportToWord('${gid}')">📄 تحميل Word</button>
+          <div class="export-loading" id="exp-load-${gid}"><span class="spin">⚙️</span> جاري التصدير...</div>
+        </div>
+      </div>
+      <div class="g-chart-area">
+        <div id="g-chart-container-${gid}" class="g-chart-wrap" style="display:none">
+          <div class="g-chart-lbl" id="g-chart-lbl-${gid}"></div>
+          <canvas id="gchart-${gid}" height="260"></canvas>
+        </div>
+        <div id="g-placeholder-${gid}" class="g-placeholder">
+          <div class="g-ph-icon">📊</div>
+          <div style="font-size:12px">أدخل القيم واضغط "ارسم المنحنى"</div>
+        </div>
+        <div id="g-stats-${gid}" class="g-stats" style="display:none"></div>
+      </div>
+    </div>`;
+}
+
+function selectGraph(gid){
+  activeGraph = gid;
+  if(activeChart){activeChart.destroy();activeChart=null;}
+  renderGraphsSidebar();
+  renderGraphPanel(gid);
+}
+
+function drawGraph(gid){
+  const g = GRAPHS.find(x=>x.id===gid);
+  if(!g) return;
+  const params = {};
+  g.fields.forEach(f=>{
+    const v = parseFloat(document.getElementById(`gf-${gid}-${f.k}`)?.value);
+    params[f.k] = isNaN(v) ? parseFloat(f.def) : v;
+  });
+  let result;
+  try{ result = g.gen(params); }catch(e){ console.error(e); return; }
+
+  const wrap = document.getElementById(`g-chart-container-${gid}`);
+  const ph   = document.getElementById(`g-placeholder-${gid}`);
+  const lbl  = document.getElementById(`g-chart-lbl-${gid}`);
+  const statsEl = document.getElementById(`g-stats-${gid}`);
+  const canvas = document.getElementById(`gchart-${gid}`);
+
+  wrap.style.display = 'block';
+  ph.style.display = 'none';
+  lbl.textContent = `${g.label} — ${g.sub}`;
+
+  if(activeChart){ activeChart.destroy(); activeChart = null; }
+
+  activeChart = new Chart(canvas, {
+    type: 'line',
+    data: { labels: result.labels, datasets: result.datasets },
+    options:{
+      responsive: true,
+      animation: { duration: 500, easing: 'easeInOutQuart' },
+      plugins:{
+        legend:{ labels:{ color:'#7a8899', font:{family:"'Space Mono',monospace",size:10}, boxWidth:20, padding:12 }},
+        tooltip:{ backgroundColor:'#0f1520', borderColor:'#2a3a52', borderWidth:1,
+          titleColor:'#e8b84b', bodyColor:'#e8e0d0',
+          titleFont:{family:"'Space Mono',monospace",size:10},
+          bodyFont:{family:"'Space Mono',monospace",size:10},
+          padding:10 }
+      },
+      scales:{
+        x:{ title:{display:true,text:result.xLabel,color:'#7a8899',font:{size:10}},
+            grid:{color:'#1e2a3e'}, ticks:{color:'#7a8899',maxTicksLimit:8,font:{size:9}} },
+        y:{ title:{display:true,text:result.yLabel,color:'#7a8899',font:{size:10}},
+            grid:{color:'#1e2a3e'}, ticks:{color:'#7a8899',font:{size:9}} }
+      },
+      elements:{ line:{borderCapStyle:'round'} }
+    }
+  });
+
+  if(result.stats){
+    statsEl.style.display = 'grid';
+    statsEl.innerHTML = result.stats.map(s=>`
+      <div class="stat-chip">
+        <div class="stat-lbl">${s.l}</div>
+        <div class="stat-val">${s.v}</div>
+      </div>`).join('');
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════
+function escXml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function niceNum(range, round){
+  const exp = Math.pow(10, Math.floor(Math.log10(range)));
+  const f = range / exp;
+  let nf;
+  if(round){ nf = f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10; }
+  else      { nf = f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10; }
+  return nf * exp;
+}
+
+function niceScale(min, max, ticks=8){
+  const range = niceNum(max - min, false);
+  const step  = niceNum(range / (ticks - 1), true);
+  return {
+    min: Math.floor(min / step) * step,
+    max: Math.ceil(max / step) * step,
+    step
+  };
+}
+
+function fmtNum(v){
+  if(v === 0) return '0';
+  const abs = Math.abs(v);
+  if(abs >= 1e4 || abs < 1e-3) return v.toExponential(1);
+  if(abs < 0.01) return v.toFixed(4);
+  if(abs < 1)    return v.toFixed(3);
+  if(abs < 100)  return v.toFixed(2);
+  return v.toFixed(1);
+}
+
+// ═══════════════════════════════════════════════════════
+// BUILD PHYSICS CHART CANVAS — Full custom drawing
+// ═══════════════════════════════════════════════════════
+function buildPhysicsChartCanvas(g, chartData){
+  // ── Canvas setup (high-res 2× for print quality)
+  const SC  = 2;
+  const CW  = 1480 * SC, CH = 960 * SC;   // canvas pixels
+  const PAD = { top:110*SC, right:80*SC, bottom:110*SC, left:130*SC };
+  const PW  = CW - PAD.left - PAD.right;   // plot area width
+  const PH  = CH - PAD.top  - PAD.bottom;  // plot area height
+
+  const canvas = document.createElement('canvas');
+  canvas.width = CW; canvas.height = CH;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
+  // ── 1. Full-page paper background with subtle noise texture
+  ctx.fillStyle = '#fdf6e3';
+  ctx.fillRect(0, 0, CW, CH);
+
+  // Subtle aged paper gradient
+  const paperGrad = ctx.createRadialGradient(CW*0.5,CH*0.5,0,CW*0.5,CH*0.5,CW*0.7);
+  paperGrad.addColorStop(0,  'rgba(255,250,230,0)');
+  paperGrad.addColorStop(1,  'rgba(180,140,80,0.07)');
+  ctx.fillStyle = paperGrad;
+  ctx.fillRect(0, 0, CW, CH);
+
+  // ── 2. Millimeter grid — only inside plot area
+  const mm = 5 * SC;  // 5px per mm at 1×
+  const ox = PAD.left, oy = PAD.top;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(ox-1, oy-1, PW+2, PH+2);
+  ctx.clip();
+
+  for(let x = ox; x <= ox + PW + mm; x += mm){
+    const n = Math.round((x - ox) / mm);
+    const is10 = n % 10 === 0, is5 = n % 5 === 0;
+    ctx.strokeStyle = is10 ? 'rgba(110,50,5,0.55)' : is5 ? 'rgba(130,65,10,0.26)' : 'rgba(140,75,15,0.10)';
+    ctx.lineWidth   = is10 ? 1.6 * SC : is5 ? 0.9 * SC : 0.5 * SC;
+    ctx.beginPath(); ctx.moveTo(x, oy); ctx.lineTo(x, oy + PH); ctx.stroke();
+  }
+  for(let y = oy; y <= oy + PH + mm; y += mm){
+    const n = Math.round((y - oy) / mm);
+    const is10 = n % 10 === 0, is5 = n % 5 === 0;
+    ctx.strokeStyle = is10 ? 'rgba(110,50,5,0.55)' : is5 ? 'rgba(130,65,10,0.26)' : 'rgba(140,75,15,0.10)';
+    ctx.lineWidth   = is10 ? 1.6 * SC : is5 ? 0.9 * SC : 0.5 * SC;
+    ctx.beginPath(); ctx.moveTo(ox, y); ctx.lineTo(ox + PW, y); ctx.stroke();
+  }
+  ctx.restore();
+
+  // Border around plot area
+  ctx.strokeStyle = 'rgba(100,45,5,0.7)';
+  ctx.lineWidth = 2 * SC;
+  ctx.strokeRect(ox, oy, PW, PH);
+
+  // ── 3. Compute data ranges
+  const allX = chartData.labels.map(Number).filter(v=>!isNaN(v));
+  const allY = chartData.datasets.flatMap(ds=>ds.data.map(Number).filter(v=>!isNaN(v)));
+  const xScale = niceScale(Math.min(...allX), Math.max(...allX), 9);
+  const yScale = niceScale(Math.min(0, Math.min(...allY)), Math.max(...allY), 8);
+
+  function toCanvasX(v){ return ox + (v - xScale.min) / (xScale.max - xScale.min) * PW; }
+  function toCanvasY(v){ return oy + PH - (v - yScale.min) / (yScale.max - yScale.min) * PH; }
+
+  // ── 4. Axes — bold black lines with arrows
+  ctx.strokeStyle = '#1a0a00';
+  ctx.lineWidth = 2.5 * SC;
+  ctx.lineCap = 'round';
+
+  // X-axis
+  const yAxisY = toCanvasY(Math.max(0, yScale.min));
+  ctx.beginPath(); ctx.moveTo(ox, yAxisY); ctx.lineTo(ox + PW + 18*SC, yAxisY); ctx.stroke();
+  // X arrow
+  ctx.beginPath(); ctx.moveTo(ox+PW+18*SC, yAxisY-7*SC); ctx.lineTo(ox+PW+28*SC, yAxisY); ctx.lineTo(ox+PW+18*SC, yAxisY+7*SC); ctx.fillStyle='#1a0a00'; ctx.fill();
+
+  // Y-axis
+  const xAxisX = toCanvasX(Math.max(0, xScale.min));
+  ctx.beginPath(); ctx.moveTo(xAxisX, oy+PH); ctx.lineTo(xAxisX, oy-18*SC); ctx.stroke();
+  // Y arrow
+  ctx.beginPath(); ctx.moveTo(xAxisX-7*SC, oy-18*SC); ctx.lineTo(xAxisX, oy-28*SC); ctx.lineTo(xAxisX+7*SC, oy-18*SC); ctx.fillStyle='#1a0a00'; ctx.fill();
+
+  // ── 5. Tick marks + numeric labels
+  ctx.fillStyle = '#3a1a00';
+  ctx.font = `bold ${13*SC}px Arial`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+
+  // X ticks
+  for(let v = xScale.min; v <= xScale.max + xScale.step*0.01; v += xScale.step){
+    const cx = toCanvasX(v);
+    if(cx < ox - 1 || cx > ox + PW + 1) continue;
+    ctx.strokeStyle = '#1a0a00'; ctx.lineWidth = 1.8*SC;
+    ctx.beginPath(); ctx.moveTo(cx, yAxisY - 6*SC); ctx.lineTo(cx, yAxisY + 6*SC); ctx.stroke();
+    // Minor ticks
+    ctx.strokeStyle = 'rgba(40,15,0,0.35)'; ctx.lineWidth = 1*SC;
+    for(let sub=1; sub<5; sub++){
+      const sx = toCanvasX(v + sub * xScale.step / 5);
+      if(sx >= ox && sx <= ox+PW){ ctx.beginPath(); ctx.moveTo(sx, yAxisY-3*SC); ctx.lineTo(sx, yAxisY+3*SC); ctx.stroke(); }
+    }
+    if(Math.abs(v) > 1e-12){
+      ctx.fillStyle='#2a0e00'; ctx.font=`${12*SC}px Arial`;
+      ctx.fillText(fmtNum(v), cx, yAxisY + 10*SC);
+    }
+  }
+
+  // Y ticks
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  for(let v = yScale.min; v <= yScale.max + yScale.step*0.01; v += yScale.step){
+    const cy = toCanvasY(v);
+    if(cy < oy - 1 || cy > oy + PH + 1) continue;
+    ctx.strokeStyle = '#1a0a00'; ctx.lineWidth = 1.8*SC;
+    ctx.beginPath(); ctx.moveTo(xAxisX - 6*SC, cy); ctx.lineTo(xAxisX + 6*SC, cy); ctx.stroke();
+    if(Math.abs(v) > 1e-12){
+      ctx.fillStyle='#2a0e00'; ctx.font=`${12*SC}px Arial`;
+      ctx.fillText(fmtNum(v), xAxisX - 10*SC, cy);
+    }
+  }
+
+  // ── 6. Axis labels
+  ctx.fillStyle = '#2a0e00';
+  ctx.font = `bold ${15*SC}px Arial`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillText(chartData.xLabel || '', ox + PW/2, oy + PH + 40*SC);
+
+  ctx.save();
+  ctx.translate(ox - 80*SC, oy + PH/2);
+  ctx.rotate(-Math.PI/2);
+  ctx.textBaseline = 'bottom';
+  ctx.fillText(chartData.yLabel || '', 0, 0);
+  ctx.restore();
+
+  // ── 7. Curves — each dataset
+  const CURVE_COLORS = ['#b01010','#0d47a1','#1b5e20','#bf360c','#4a148c','#006064'];
+  const DASH_PATTERNS = [[],  [12*SC,6*SC], [4*SC,4*SC], [16*SC,4*SC,4*SC,4*SC]];
+
+  chartData.datasets.forEach((ds, di)=>{
+    const pts = ds.data.map((y,i)=>({x:Number(chartData.labels[i]), y:Number(y)})).filter(p=>!isNaN(p.x)&&!isNaN(p.y));
+    if(pts.length < 2) return;
+    const col = CURVE_COLORS[di % CURVE_COLORS.length];
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(ox, oy, PW, PH);
+    ctx.clip();
+
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 3.5 * SC;
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.setLineDash(DASH_PATTERNS[di % DASH_PATTERNS.length]);
+
+    ctx.beginPath();
+    let first = true;
+    pts.forEach(p=>{
+      const cx = toCanvasX(p.x), cy = toCanvasY(p.y);
+      if(first){ ctx.moveTo(cx, cy); first=false; } else ctx.lineTo(cx, cy);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  });
+
+  // ── 8. Legend box
+  const legW = 260*SC, legH = (chartData.datasets.length * 28 + 16) * SC;
+  const legX = ox + PW - legW - 16*SC, legY = oy + 16*SC;
+
+  ctx.fillStyle = 'rgba(253,246,227,0.9)';
+  ctx.strokeStyle = 'rgba(100,45,5,0.5)'; ctx.lineWidth = 1.5*SC;
+  ctx.beginPath(); ctx.roundRect(legX, legY, legW, legH, 6*SC); ctx.fill(); ctx.stroke();
+
+  ctx.font = `bold ${12*SC}px Arial`;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  chartData.datasets.forEach((ds, di)=>{
+    const col = CURVE_COLORS[di % CURVE_COLORS.length];
+    const ly = legY + (20 + di*28)*SC;
+    ctx.strokeStyle = col; ctx.lineWidth = 3*SC;
+    ctx.setLineDash(DASH_PATTERNS[di % DASH_PATTERNS.length]);
+    ctx.beginPath(); ctx.moveTo(legX+12*SC, ly); ctx.lineTo(legX+42*SC, ly); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#2a0e00';
+    ctx.fillText(ds.label || '', legX + 50*SC, ly);
+  });
+
+  // ── 9. Title at top
+  ctx.fillStyle = '#1a0500';
+  ctx.font = `bold ${20*SC}px Arial`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(g.label + '  —  ' + g.formula, CW/2, PAD.top/2);
+
+  // ── 10. Outer page border (double line — lab notebook style)
+  ctx.strokeStyle = 'rgba(90,40,5,0.6)'; ctx.lineWidth = 3*SC;
+  ctx.strokeRect(14*SC, 14*SC, CW-28*SC, CH-28*SC);
+  ctx.strokeStyle = 'rgba(90,40,5,0.2)'; ctx.lineWidth = 1*SC;
+  ctx.strokeRect(20*SC, 20*SC, CW-40*SC, CH-40*SC);
+
+  return canvas;
+}
+
+// ═══════════════════════════════════════════════════════
+// WORD EXPORT (DOCX via JSZip — professional lab report)
+// ═══════════════════════════════════════════════════════
+async function exportToWord(gid){
+  if(!activeChart){
+    alert('ارسم المنحنى أولاً ثم اضغط تحميل Word!');
+    return;
+  }
+  const g = GRAPHS.find(x=>x.id===gid);
+  const wbtn   = document.getElementById(`word-btn-${gid}`);
+  const loader = document.getElementById(`exp-load-${gid}`);
+  wbtn.disabled = true; loader.classList.add('vis');
+
+  try{
+    // 1. Gather current chart data and parameters
+    const chartData = activeChart.data;
+    const xLabel = activeChart.options.scales.x.title.text || '';
+    const yLabel = activeChart.options.scales.y.title.text || '';
+    const enriched = { ...chartData, xLabel, yLabel };
+
+    // 2. Collect input parameters
+    const params = g.fields.map(f=>({
+      sym: f.l, desc: f.d, unit: f.u,
+      val: document.getElementById(`gf-${gid}-${f.k}`)?.value || f.def
+    }));
+
+    // 3. Collect stats
+    const statsEl = document.getElementById(`g-stats-${gid}`);
+    const statsData = statsEl ? [...statsEl.querySelectorAll('.stat-chip')].map(c=>({
+      l: c.querySelector('.stat-lbl')?.textContent||'',
+      v: c.querySelector('.stat-val')?.textContent||''
+    })) : [];
+
+    // 4. Build the physics chart canvas
+    const chartCanvas = buildPhysicsChartCanvas(g, enriched);
+
+    // 5. Export chart as PNG
+    const imgBlob = await new Promise(res=>chartCanvas.toBlob(res,'image/png',1.0));
+    const imgAB   = await imgBlob.arrayBuffer();
+
+    // 6. EMU dimensions — A4 landscape image: 23cm × 14.9cm
+    const imgW_emu = 8280000, imgH_emu = 5364000;
+
+    const now = new Date();
+    const dateStr = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')}`;
+
+    // Helper: table border XML (flat, no nesting)
+    const tblBorderXml = (col='C8A87A', sz=4)=>
+      `<w:tblBorders>
+        <w:top    w:val="single" w:sz="${sz}" w:space="0" w:color="${col}"/>
+        <w:left   w:val="single" w:sz="${sz}" w:space="0" w:color="${col}"/>
+        <w:bottom w:val="single" w:sz="${sz}" w:space="0" w:color="${col}"/>
+        <w:right  w:val="single" w:sz="${sz}" w:space="0" w:color="${col}"/>
+        <w:insideH w:val="single" w:sz="2" w:space="0" w:color="DDD0B8"/>
+        <w:insideV w:val="single" w:sz="2" w:space="0" w:color="DDD0B8"/>
+      </w:tblBorders>
+      <w:tblCellMar>
+        <w:top    w:w="80"  w:type="dxa"/>
+        <w:left   w:w="120" w:type="dxa"/>
+        <w:bottom w:w="80"  w:type="dxa"/>
+        <w:right  w:w="120" w:type="dxa"/>
+      </w:tblCellMar>`;
+
+    // Params rows (flat table)
+    const paramRowsXml = params.map(p=>`
+    <w:tr>
+      <w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/>
+        <w:shd w:val="clear" w:color="auto" w:fill="F5E6CC"/></w:tcPr>
+        <w:p><w:pPr><w:jc w:val="center"/></w:pPr>
+          <w:r><w:rPr><w:b/><w:color w:val="7B3F00"/><w:sz w:val="18"/><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>
+            <w:t>${escXml(p.sym)}</w:t></w:r></w:p></w:tc>
+      <w:tc><w:tcPr><w:tcW w:w="3200" w:type="dxa"/></w:tcPr>
+        <w:p><w:pPr><w:jc w:val="right"/></w:pPr>
+          <w:r><w:rPr><w:sz w:val="18"/><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>
+            <w:t>${escXml(p.desc)}</w:t></w:r></w:p></w:tc>
+      <w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/>
+        <w:shd w:val="clear" w:color="auto" w:fill="EAF2FB"/></w:tcPr>
+        <w:p><w:pPr><w:jc w:val="center"/></w:pPr>
+          <w:r><w:rPr><w:b/><w:color w:val="1A3A6B"/><w:sz w:val="18"/><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>
+            <w:t>${escXml(p.val + (p.unit ? ' '+p.unit : ''))}</w:t></w:r></w:p></w:tc>
+    </w:tr>`).join('');
+
+    // Stats rows (flat table)
+    const statsRowsXml = statsData.map(s=>`
+    <w:tr>
+      <w:tc><w:tcPr><w:tcW w:w="4800" w:type="dxa"/>
+        <w:shd w:val="clear" w:color="auto" w:fill="F5E6CC"/></w:tcPr>
+        <w:p><w:pPr><w:jc w:val="right"/></w:pPr>
+          <w:r><w:rPr><w:b/><w:color w:val="7B3F00"/><w:sz w:val="18"/><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>
+            <w:t>${escXml(s.l)}</w:t></w:r></w:p></w:tc>
+      <w:tc><w:tcPr><w:tcW w:w="3600" w:type="dxa"/></w:tcPr>
+        <w:p><w:pPr><w:jc w:val="center"/></w:pPr>
+          <w:r><w:rPr><w:b/><w:color w:val="1A3A6B"/><w:sz w:val="20"/><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>
+            <w:t>${escXml(s.v)}</w:t></w:r></w:p></w:tc>
+    </w:tr>`).join('');
+
+    // 9. Build document.xml — flat, no nested tables, full namespaces
+    const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document
+  xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas"
+  xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+  xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
+  xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"
+  xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"
+  xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"
+  xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+  mc:Ignorable="w14"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">
+<w:body>
+
+<!-- ══ INFO TABLE (flat, 3 columns, no vMerge) ══ -->
+<w:tbl>
+  <w:tblPr>
+    <w:tblStyle w:val="TableContents"/>
+    <w:tblW w:w="13680" w:type="dxa"/>
+    ${tblBorderXml('B8860B', 6)}
+  </w:tblPr>
+  <w:tblGrid>
+    <w:gridCol w:w="5400"/>
+    <w:gridCol w:w="4140"/>
+    <w:gridCol w:w="4140"/>
+  </w:tblGrid>
+  <w:tr>
+    <w:tc>
+      <w:tcPr><w:tcW w:w="5400" w:type="dxa"/>
+        <w:shd w:val="clear" w:color="auto" w:fill="FDF3DC"/></w:tcPr>
+      <w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="40" w:after="20"/></w:pPr>
+        <w:r><w:rPr><w:b/><w:sz w:val="18"/><w:color w:val="5C2D00"/>
+          <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>
+          <w:t>الجمهورية الجزائرية الديمقراطية الشعبية</w:t></w:r></w:p>
+      <w:p><w:pPr><w:jc w:val="center"/></w:pPr>
+        <w:r><w:rPr><w:sz w:val="16"/><w:color w:val="777777"/>
+          <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>
+          <w:t>وزارة التربية الوطنية</w:t></w:r></w:p>
+      <w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="40"/></w:pPr>
+        <w:r><w:rPr><w:sz w:val="16"/><w:color w:val="777777"/>
+          <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>
+          <w:t>مادة الفيزياء — الثالثة ثانوي</w:t></w:r></w:p>
+    </w:tc>
+    <w:tc>
+      <w:tcPr><w:tcW w:w="4140" w:type="dxa"/></w:tcPr>
+      <w:p><w:pPr><w:jc w:val="right"/><w:spacing w:before="60"/></w:pPr>
+        <w:r><w:rPr><w:sz w:val="18"/><w:color w:val="555555"/>
+          <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>
+          <w:t xml:space="preserve">الثانوية:  ......................</w:t></w:r></w:p>
+      <w:p><w:pPr><w:jc w:val="right"/></w:pPr>
+        <w:r><w:rPr><w:sz w:val="18"/><w:color w:val="555555"/>
+          <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>
+          <w:t xml:space="preserve">القسم:  ......................</w:t></w:r></w:p>
+    </w:tc>
+    <w:tc>
+      <w:tcPr><w:tcW w:w="4140" w:type="dxa"/></w:tcPr>
+      <w:p><w:pPr><w:jc w:val="right"/><w:spacing w:before="60"/></w:pPr>
+        <w:r><w:rPr><w:sz w:val="18"/><w:color w:val="555555"/>
+          <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>
+          <w:t xml:space="preserve">الاسم واللقب:  ......................</w:t></w:r></w:p>
+      <w:p><w:pPr><w:jc w:val="right"/></w:pPr>
+        <w:r><w:rPr><w:sz w:val="18"/><w:color w:val="555555"/>
+          <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>
+          <w:t xml:space="preserve">التاريخ:  ${escXml(dateStr)}</w:t></w:r></w:p>
+    </w:tc>
+  </w:tr>
+</w:tbl>
+
+<!-- ══ TITLE ══ -->
+<w:p><w:pPr>
+  <w:jc w:val="center"/>
+  <w:spacing w:before="160" w:after="60"/>
+  <w:pBdr><w:bottom w:val="single" w:sz="8" w:space="4" w:color="B8860B"/></w:pBdr>
+</w:pPr>
+  <w:r><w:rPr><w:b/><w:color w:val="5C2D00"/><w:sz w:val="32"/><w:szCs w:val="32"/>
+    <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>
+    <w:t>التمثيل البياني — ${escXml(g.label)}</w:t></w:r></w:p>
+
+<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="80"/></w:pPr>
+  <w:r><w:rPr><w:i/><w:color w:val="7B4500"/><w:sz w:val="22"/>
+    <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>
+    <w:t>${escXml(g.formula)}</w:t></w:r></w:p>
+
+<!-- ══ CHART IMAGE ══ -->
+<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="40" w:after="40"/></w:pPr>
+  <w:r>
+    <w:drawing>
+      <wp:inline distT="0" distB="0" distL="0" distR="0">
+        <wp:extent cx="${imgW_emu}" cy="${imgH_emu}"/>
+        <wp:effectExtent l="0" t="0" r="0" b="0"/>
+        <wp:docPr id="1" name="physics-chart" descr="${escXml(g.label)}"/>
+        <wp:cNvGraphicFramePr>
+          <a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/>
+        </wp:cNvGraphicFramePr>
+        <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+          <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+            <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+              <pic:nvPicPr>
+                <pic:cNvPr id="1" name="chart.png"/>
+                <pic:cNvPicPr><a:picLocks noChangeAspect="1"/></pic:cNvPicPr>
+              </pic:nvPicPr>
+              <pic:blipFill>
+                <a:blip r:embed="rId1" cstate="print"/>
+                <a:stretch><a:fillRect/></a:stretch>
+              </pic:blipFill>
+              <pic:spPr>
+                <a:xfrm><a:off x="0" y="0"/><a:ext cx="${imgW_emu}" cy="${imgH_emu}"/></a:xfrm>
+                <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+              </pic:spPr>
+            </pic:pic>
+          </a:graphicData>
+        </a:graphic>
+      </wp:inline>
+    </w:drawing>
+  </w:r>
+</w:p>
+
+<!-- ══ PARAMS TABLE (flat) ══ -->
+<w:p><w:pPr><w:spacing w:before="120" w:after="40"/></w:pPr>
+  <w:r><w:rPr><w:b/><w:color w:val="5C2D00"/><w:sz w:val="22"/>
+    <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>
+    <w:t>&#x2756; القيم المدخلة للحساب</w:t></w:r></w:p>
+<w:tbl>
+  <w:tblPr>
+    <w:tblStyle w:val="TableContents"/>
+    <w:tblW w:w="7200" w:type="dxa"/>
+    ${tblBorderXml('C8A87A', 4)}
+  </w:tblPr>
+  <w:tblGrid>
+    <w:gridCol w:w="2000"/>
+    <w:gridCol w:w="3200"/>
+    <w:gridCol w:w="2000"/>
+  </w:tblGrid>
+  <w:tr>
+    <w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/>
+      <w:shd w:val="clear" w:color="auto" w:fill="7B3F00"/></w:tcPr>
+      <w:p><w:pPr><w:jc w:val="center"/></w:pPr>
+        <w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="18"/>
+          <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>
+          <w:t>الرمز</w:t></w:r></w:p></w:tc>
+    <w:tc><w:tcPr><w:tcW w:w="3200" w:type="dxa"/>
+      <w:shd w:val="clear" w:color="auto" w:fill="7B3F00"/></w:tcPr>
+      <w:p><w:pPr><w:jc w:val="center"/></w:pPr>
+        <w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="18"/>
+          <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>
+          <w:t>الوصف</w:t></w:r></w:p></w:tc>
+    <w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/>
+      <w:shd w:val="clear" w:color="auto" w:fill="7B3F00"/></w:tcPr>
+      <w:p><w:pPr><w:jc w:val="center"/></w:pPr>
+        <w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="18"/>
+          <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>
+          <w:t>القيمة</w:t></w:r></w:p></w:tc>
+  </w:tr>
+  ${paramRowsXml}
+</w:tbl>
+
+<!-- ══ RESULTS TABLE (flat) ══ -->
+${statsData.length ? `
+<w:p><w:pPr><w:spacing w:before="120" w:after="40"/></w:pPr>
+  <w:r><w:rPr><w:b/><w:color w:val="1A3A6B"/><w:sz w:val="22"/>
+    <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>
+    <w:t>&#x2756; النتائج والمعاملات</w:t></w:r></w:p>
+<w:tbl>
+  <w:tblPr>
+    <w:tblStyle w:val="TableContents"/>
+    <w:tblW w:w="8400" w:type="dxa"/>
+    ${tblBorderXml('1A3A6B', 4)}
+  </w:tblPr>
+  <w:tblGrid><w:gridCol w:w="4800"/><w:gridCol w:w="3600"/></w:tblGrid>
+  <w:tr>
+    <w:tc><w:tcPr><w:tcW w:w="4800" w:type="dxa"/>
+      <w:shd w:val="clear" w:color="auto" w:fill="1A3A6B"/></w:tcPr>
+      <w:p><w:pPr><w:jc w:val="center"/></w:pPr>
+        <w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="18"/>
+          <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>
+          <w:t>الكمية الفيزيائية</w:t></w:r></w:p></w:tc>
+    <w:tc><w:tcPr><w:tcW w:w="3600" w:type="dxa"/>
+      <w:shd w:val="clear" w:color="auto" w:fill="1A3A6B"/></w:tcPr>
+      <w:p><w:pPr><w:jc w:val="center"/></w:pPr>
+        <w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="18"/>
+          <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>
+          <w:t>القيمة</w:t></w:r></w:p></w:tc>
+  </w:tr>
+  ${statsRowsXml}
+</w:tbl>` : ''}
+
+<!-- ══ PAGE PROPERTIES ══ -->
+<w:sectPr>
+  <w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>
+  <w:pgMar w:top="600" w:right="600" w:bottom="600" w:left="600"
+           w:header="0" w:footer="0" w:gutter="0"/>
+  <w:bidi/>
+</w:sectPr>
+</w:body>
+</w:document>`;
+
+    // 10. Assemble DOCX — full valid structure for Word Android/iOS/Desktop
+    const zip = new JSZip();
+
+    // ── [Content_Types].xml ── ALL parts must be declared
+    zip.file('[Content_Types].xml',
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml"  ContentType="application/xml"/>
+  <Default Extension="png"  ContentType="image/png"/>
+  <Override PartName="/word/document.xml"
+    ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml"
+    ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+  <Override PartName="/word/settings.xml"
+    ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>
+</Types>`);
+
+    // ── _rels/.rels ──
+    zip.file('_rels/.rels',
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1"
+    Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument"
+    Target="word/document.xml"/>
+</Relationships>`);
+
+    // ── word/styles.xml — REQUIRED by Word for Android ──
+    zip.file('word/styles.xml',
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:docDefaults>
+    <w:rPrDefault>
+      <w:rPr>
+        <w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>
+        <w:sz w:val="22"/><w:szCs w:val="22"/>
+        <w:lang w:val="ar-DZ" w:bidi="ar-DZ"/>
+      </w:rPr>
+    </w:rPrDefault>
+    <w:pPrDefault>
+      <w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>
+    </w:pPrDefault>
+  </w:docDefaults>
+  <w:style w:type="paragraph" w:default="1" w:styleId="Normal">
+    <w:name w:val="Normal"/>
+    <w:pPr><w:spacing w:after="0"/></w:pPr>
+    <w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="TableContents">
+    <w:name w:val="Table Contents"/>
+    <w:basedOn w:val="Normal"/>
+    <w:pPr><w:spacing w:after="0"/></w:pPr>
+  </w:style>
+</w:styles>`);
+
+    // ── word/settings.xml — REQUIRED by Word for Android ──
+    zip.file('word/settings.xml',
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:zoom w:percent="100"/>
+  <w:defaultTabStop w:val="720"/>
+  <w:characterSpacingControl w:val="doNotCompress"/>
+  <w:themeFontLang w:val="ar-DZ" w:bidi="ar-DZ"/>
+</w:settings>`);
+
+    // ── word/_rels/document.xml.rels ──
+    zip.file('word/_rels/document.xml.rels',
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1"
+    Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image"
+    Target="media/chart.png"/>
+  <Relationship Id="rId2"
+    Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles"
+    Target="styles.xml"/>
+  <Relationship Id="rId3"
+    Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings"
+    Target="settings.xml"/>
+</Relationships>`);
+
+    zip.file('word/document.xml', docXml);
+    zip.file('word/media/chart.png', imgAB);
+
+    // 11. Download
+    const blob = await zip.generateAsync({
+      type:'blob',
+      mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      compression:'DEFLATE'
+    });
+    const url = URL.createObjectURL(blob);
+    const a   = document.createElement('a');
+    a.href = url; a.download = `${g.label}_رسم_بياني.docx`; a.click();
+    setTimeout(()=>URL.revokeObjectURL(url), 3000);
+
+  } catch(err){
+    console.error('Word export error:', err);
+    alert('حدث خطأ في التصدير:\n' + err.message);
+  } finally {
+    wbtn.disabled = false; loader.classList.remove('vis');
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// TAB SWITCHING
+// ═══════════════════════════════════════════════════════
+function switchTab(tab, el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  currentTab = tab;
+  document.getElementById(`page-${tab}`).classList.add('active');
+  document.getElementById('searchInput').value = '';
+}
+
+// ═══════════════════════════════════════════════════════
+// SEARCH
+// ═══════════════════════════════════════════════════════
+function handleSearch(q){
+  if(!q.trim()){
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelector('.tab').classList.add('active');
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-all').classList.add('active');
+    currentTab = 'all';
+    return;
+  }
+  const ql = q.toLowerCase();
+  const res = FORMULAS.filter(f=>
+    f.name.includes(q)||f.en.toLowerCase().includes(ql)||f.formula.toLowerCase().includes(ql)
+  );
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-search').classList.add('active');
+  document.getElementById('search-banner').innerHTML = `🔍 نتائج البحث عن: <strong>"${q}"</strong> — ${res.length} نتيجة`;
+  document.getElementById('search-grid').innerHTML = res.map(makeCard).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', ()=>{
+  renderAll();
+  renderFormulaPage('grid-mec', FORMULAS.filter(f=>f.ch==='mec'));
+  renderFormulaPage('grid-elec', FORMULAS.filter(f=>f.ch==='elec'));
+  renderFormulaPage('grid-nuc', FORMULAS.filter(f=>f.ch==='nuc'));
+  renderFormulaPage('grid-opt', FORMULAS.filter(f=>f.ch==='opt'));
+  renderConstants();
+  renderGraphsSidebar();
+  renderGraphPanel(activeGraph);
+  initPWA();
+});
+</script>
+
+<!-- ══ PWA INSTALL BANNER ══ -->
+<div id="offline-bar">
+  <span>📵</span> أنت غير متصل بالإنترنت — التطبيق يعمل من الذاكرة المحلية
+</div>
+
+<div id="pwa-banner">
+  <div class="pwa-icon">⚗️</div>
+  <div class="pwa-text">
+    <div class="pwa-title">ثبّت التطبيق على هاتفك</div>
+    <div class="pwa-sub">يعمل بدون إنترنت · مثل تطبيق حقيقي · بدون متجر</div>
+  </div>
+  <button class="pwa-install" onclick="installPWA()">📲 تثبيت</button>
+  <button class="pwa-dismiss" onclick="dismissBanner()" title="إغلاق">✕</button>
+</div>
+
+<!-- ══ PWA CORE SCRIPT ══ -->
+<script>
+// ── SVG Icon as data URI (used for manifest + apple-touch-icon) ──
+const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="100" fill="#0f1520"/>
+  <rect x="20" y="20" width="472" height="472" rx="85" fill="#161e2e"/>
+  <text x="256" y="300" font-size="260" text-anchor="middle" dominant-baseline="middle"
+    font-family="Arial">⚗️</text>
+  <text x="256" y="440" font-size="52" text-anchor="middle" fill="#e8b84b"
+    font-family="Arial" font-weight="bold">BAC</text>
+</svg>`;
+
+const ICON_URL = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(ICON_SVG)));
+
+// ── Build manifest as Blob URL ──
+function buildManifest(){
+  const manifest = {
+    name: 'فيزياء الباكالوريا — الجزائر',
+    short_name: 'فيزياء BAC',
+    description: 'معادلات فيزياء + حاسبة + رسوم بيانية للباكالوريا الجزائرية',
+    lang: 'ar',
+    dir: 'rtl',
+    start_url: './',
+    display: 'standalone',
+    orientation: 'any',
+    background_color: '#080c10',
+    theme_color: '#0f1520',
+    categories: ['education', 'utilities'],
+    icons: [
+      { src: ICON_URL, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+      { src: ICON_URL, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' },
+    ]
+  };
+  const blob = new Blob([JSON.stringify(manifest)], {type:'application/manifest+json'});
+  return URL.createObjectURL(blob);
+}
+
+// ── Service Worker source (caches everything for offline) ──
+const SW_SOURCE = `
+const CACHE = 'fiziyaa-bac-v1';
+const URLS = [
+  self.location.href,
+  'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap',
+  'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
+];
+
+self.addEventListener('install', e=>{
+  e.waitUntil(
+    caches.open(CACHE).then(c=>c.addAll(URLS.map(u=>{
+      try{ return new Request(u,{mode:'no-cors'}); }catch(err){ return u; }
+    }))).catch(()=>{})
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', e=>{
+  e.waitUntil(
+    caches.keys().then(keys=>Promise.all(
+      keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))
+    ))
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', e=>{
+  e.respondWith(
+    caches.match(e.request).then(cached=>{
+      if(cached) return cached;
+      return fetch(e.request).then(res=>{
+        if(!res||res.status!==200) return res;
+        const clone=res.clone();
+        caches.open(CACHE).then(c=>c.put(e.request,clone));
+        return res;
+      }).catch(()=>cached||new Response('Offline',{status:503}));
+    })
+  );
+});
+`;
+
+let deferredPrompt = null;
+
+function initPWA(){
+  // Inject manifest link
+  const manifestUrl = buildManifest();
+  document.getElementById('pwa-manifest').href = manifestUrl;
+  document.getElementById('apple-icon').href = ICON_URL;
+
+  // Register service worker via blob (best-effort — works on HTTPS/localhost)
+  if('serviceWorker' in navigator){
+    try{
+      const swBlob = new Blob([SW_SOURCE], {type:'application/javascript'});
+      const swUrl  = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl, {scope:'./'})
+        .then(reg=> console.log('[PWA] SW registered ✓'))
+        .catch(err=> console.warn('[PWA] SW failed (normal on file://):', err.message));
+    }catch(e){}
+  }
+
+  // Offline / online bar
+  const offBar = document.getElementById('offline-bar');
+  function updateOnline(){
+    offBar.classList.toggle('show', !navigator.onLine);
+  }
+  window.addEventListener('online',  updateOnline);
+  window.addEventListener('offline', updateOnline);
+  updateOnline();
+
+  // ── Native install prompt (HTTPS only) ──
+  window.addEventListener('beforeinstallprompt', e=>{
+    e.preventDefault();
+    deferredPrompt = e;
+    showInstallBanner('native');
+  });
+
+  window.addEventListener('appinstalled', ()=>{
+    dismissBanner();
+    showToast('✅ تم تثبيت التطبيق بنجاح!');
+  });
+
+  // ── Detect platform and show correct instructions ──
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+    || window.navigator.standalone === true;
+
+  if(isStandalone) return; // already installed, show nothing
+
+  const ua = navigator.userAgent;
+  const isIOS    = /iphone|ipad|ipod/i.test(ua);
+  const isAndroid= /android/i.test(ua);
+  const isChrome = /chrome/i.test(ua) && !/edg/i.test(ua);
+  const isSafari = /safari/i.test(ua) && !/chrome/i.test(ua);
+
+  if(isAndroid && isChrome){
+    // Show manual guide immediately — works on file:// too
+    setTimeout(()=> showInstallBanner('android'), 1500);
+  } else if(isIOS && isSafari){
+    setTimeout(()=> showInstallBanner('ios'), 2000);
+  }
+}
+
+function showInstallBanner(type){
+  const banner = document.getElementById('pwa-banner');
+  const title  = banner.querySelector('.pwa-title');
+  const sub    = banner.querySelector('.pwa-sub');
+  const btn    = banner.querySelector('.pwa-install');
+
+  if(type === 'native'){
+    title.textContent = 'ثبّت التطبيق على هاتفك';
+    sub.textContent   = 'يعمل بدون إنترنت · مثل تطبيق حقيقي · بدون متجر';
+    btn.textContent   = '📲 تثبيت';
+    btn.onclick       = installPWA;
+  } else if(type === 'android'){
+    title.textContent = '📲 أضف التطبيق للشاشة الرئيسية';
+    sub.textContent   = 'Chrome ← النقاط الثلاث (⋮) ← "إضافة إلى الشاشة الرئيسية"';
+    btn.textContent   = '📖 خطوات التثبيت';
+    btn.onclick       = showAndroidGuide;
+  } else if(type === 'ios'){
+    title.textContent = 'أضف التطبيق على iPhone';
+    sub.textContent   = 'زر المشاركة (□↑) ← "إضافة إلى الشاشة الرئيسية"';
+    btn.textContent   = '📖 كيف؟';
+    btn.onclick       = showIOSGuide;
+  }
+
+  banner.classList.add('show');
+}
+
+function installPWA(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(r=>{
+      if(r.outcome === 'accepted') dismissBanner();
+      deferredPrompt = null;
+    });
+  } else {
+    showAndroidGuide();
+  }
+}
+
+function dismissBanner(){
+  document.getElementById('pwa-banner').classList.remove('show');
+}
+
+function showAndroidGuide(){
+  // Show visual step-by-step modal
+  const modal = document.createElement('div');
+  modal.style.cssText = `
+    position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.85);
+    display:flex;align-items:center;justify-content:center;padding:20px;
+    animation:fadeIn .2s;
+  `;
+  modal.innerHTML = `
+    <div style="background:#0f1520;border:1px solid #e8b84b;border-radius:16px;
+      padding:24px;max-width:360px;width:100%;font-family:Cairo,sans-serif;direction:rtl">
+      <div style="font-size:18px;font-weight:700;color:#e8b84b;margin-bottom:16px;text-align:center">
+        📲 كيف تثبّت التطبيق؟
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        ${[
+          ['1️⃣','اضغط على النقاط الثلاث','⋮ في أعلى يمين Chrome'],
+          ['2️⃣','اختر من القائمة','"إضافة إلى الشاشة الرئيسية"'],
+          ['3️⃣','اضغط "إضافة"','في نافذة التأكيد'],
+          ['✅','جاهز!','سيظهر التطبيق على شاشتك'],
+        ].map(([n,t,s])=>`
+          <div style="display:flex;align-items:center;gap:12px;
+            background:#161e2e;border-radius:10px;padding:10px 14px">
+            <span style="font-size:22px;flex-shrink:0">${n}</span>
+            <div>
+              <div style="font-size:14px;color:#e8e0d0;font-weight:600">${t}</div>
+              <div style="font-size:12px;color:#7a8899">${s}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+      <button onclick="this.closest('div[style]').remove()"
+        style="width:100%;margin-top:18px;background:linear-gradient(135deg,#a07c28,#5c3a08);
+        border:none;border-radius:10px;padding:12px;color:#fff;font-family:Cairo,sans-serif;
+        font-size:14px;font-weight:700;cursor:pointer">
+        فهمت ✓
+      </button>
+    </div>`;
+  document.body.appendChild(modal);
+  modal.addEventListener('click', e=>{ if(e.target===modal) modal.remove(); });
+}
+
+function showIOSGuide(){
+  alert('لتثبيت التطبيق على iPhone:\n\n1️⃣ اضغط زر المشاركة (□↑) في أسفل Safari\n2️⃣ مرر للأسفل واختر "إضافة إلى الشاشة الرئيسية"\n3️⃣ اضغط "إضافة"\n\nسيظهر التطبيق على شاشتك الرئيسية! 🎉');
+}
+
+function showToast(msg){
+  const t = document.createElement('div');
+  t.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#4ecb8d;color:#000;padding:10px 20px;border-radius:10px;font-family:Cairo,sans-serif;font-size:14px;font-weight:700;z-index:99999';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 3000);
+}
+</script>
+</body>
+</html>
